@@ -165,3 +165,54 @@ test_that("Test Miscellaneous Functions", {
   expect_true(tibble::is_tibble(na_vals))
   expect_true(nrow(na_vals) == num_rows)
 })
+
+test_that("Test api_url_modification URL encoding", {
+  mapbox_base <- "https://api.mapbox.com/geocoding/v5/mapbox.places/"
+  tomtom_base <- "https://api.tomtom.com/search/2/geocode/"
+
+  # Control characters (\n, \t), spaces, semicolons, and reserved/percent chars
+  expect_equal(
+    tidygeocoder:::api_url_modification(
+      "mapbox", mapbox_base, list(address = "Department \n Marburg"), list(), reverse = FALSE
+    ),
+    "https://api.mapbox.com/geocoding/v5/mapbox.places/Department%20%0A%20Marburg.json"
+  )
+  expect_equal(
+    tidygeocoder:::api_url_modification(
+      "mapbox", mapbox_base, list(address = "Department \t Marburg"), list(), reverse = FALSE
+    ),
+    "https://api.mapbox.com/geocoding/v5/mapbox.places/Department%20%09%20Marburg.json"
+  )
+  expect_equal(
+    tidygeocoder:::api_url_modification(
+      "tomtom", tomtom_base, list(address = "123 Main; St #5/2?a=1&100%AB"), list(), reverse = FALSE
+    ),
+    "https://api.tomtom.com/search/2/geocode/123%20Main%2C%20St%20%235%2F2%3Fa%3D1%26100%25AB.json"
+  )
+
+  # Reverse geocoding URLs are unchanged for mapbox/tomtom
+  expect_equal(
+    tidygeocoder:::api_url_modification(
+      "mapbox", mapbox_base, list(), list(to_url = "-77.0365,38.8977"), reverse = TRUE
+    ),
+    "https://api.mapbox.com/geocoding/v5/mapbox.places/-77.0365,38.8977.json"
+  )
+
+  # Non-mapbox/tomtom methods are returned unchanged
+  expect_equal(
+    tidygeocoder:::api_url_modification(
+      "osm", "https://nominatim.openstreetmap.org/search", list(address = "Department \n Marburg"), list(), reverse = FALSE
+    ),
+    "https://nominatim.openstreetmap.org/search"
+  )
+
+  # End-to-end URL construction in geo() encodes control characters
+  expect_message(
+    geo(address = "Department \n Marburg", method = "mapbox", no_query = TRUE, verbose = TRUE),
+    "https://api.mapbox.com/geocoding/v5/mapbox.places/Department%20%0A%20Marburg\\.json"
+  )
+  expect_message(
+    geo(address = "Department \t Marburg", method = "mapbox", no_query = TRUE, verbose = TRUE),
+    "https://api.mapbox.com/geocoding/v5/mapbox.places/Department%20%09%20Marburg\\.json"
+  )
+})
