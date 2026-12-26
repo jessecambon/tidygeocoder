@@ -299,10 +299,11 @@ api_url_modification <- function(method, api_url, generic_query, custom_query, r
     api_url <- if (reverse == TRUE) {
       paste0(api_url, custom_query[["to_url"]], ".json")
     } else {
-      gsub(" ", "%20", paste0(api_url, generic_query[["address"]], ".json"))
+      # Remove semicolons (Reserved for batch) and URL-encode the search text
+      search_text <- if (is.null(generic_query[["address"]])) "" else generic_query[["address"]]
+      search_text <- utils::URLencode(gsub(";", ",", search_text), reserved = TRUE, repeated = TRUE)
+      paste0(api_url, search_text, ".json")
     }
-    # Remove semicolons (Reserved for batch)
-    api_url <- gsub(";", ",", api_url)
   }
 
   return(api_url)
