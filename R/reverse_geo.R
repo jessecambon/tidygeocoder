@@ -21,7 +21,7 @@ progress_reverse_geo <- function(pb = NULL, ...) {
 # method. Parameters are placed into the 'custom_query' variable which is a named list
 # that is passed directly to the API service.
 get_coord_parameters <- function(custom_query, method, lat, long) {
-  if (method %in% c("osm", "iq", "geoapify")) {
+  if (method %in% c("osm", "iq", "geoapify", "mapricot")) {
     custom_query[["lat"]] <- lat
     custom_query[["lon"]] <- long
   } else if (method %in% c("geocodio", "opencage")) {

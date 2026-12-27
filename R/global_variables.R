@@ -6,6 +6,9 @@ pkg.globals <- new.env()
 # These are the input field names for forward geocoding
 pkg.globals$address_arg_names <- c("address", "street", "city", "county", "state", "postalcode", "country")
 
+# Services that use an Authorization header rather than an API key query parameter.
+pkg.globals$header_auth_methods <- c("mapricot")
+
 # These are methods that will default to single geocoding by default (ie. not batch).
 # because their batch methods are slower.
 pkg.globals$single_first_methods <- c("here", "bing")

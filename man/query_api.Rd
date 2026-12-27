@@ -35,7 +35,8 @@ query_api(
 
 \item{timeout}{timeout in minutes}
 
-\item{method}{if 'mapquest' or 'arcgis' then the query status code is changed appropriately}
+\item{method}{if 'mapquest' or 'arcgis' then the query status code is changed appropriately.
+For 'mapricot', the API key is sent in an Authorization header.}
 }
 \value{
 a named list containing the response content (\code{content}) and the HTTP request status (\code{status})

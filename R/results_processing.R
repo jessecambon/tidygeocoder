@@ -46,7 +46,8 @@ extract_results <- function(method, response, full_results = TRUE, flatten = TRU
     "geoapify" = data.frame(
       lat = response$features$geometry$coordinates[[1]][2],
       lon = response$features$geometry$coordinates[[1]][1]
-    ) # geoapify returns GeoJSON
+    ), # geoapify returns GeoJSON
+    "mapricot" = mapricot_result_fields(response, c("lat", "lon"))
   )
 
   # Return NA if data is not empty or not valid (cannot be turned into a dataframe)
@@ -94,7 +95,8 @@ extract_results <- function(method, response, full_results = TRUE, flatten = TRU
           tibble::as_tibble(c(bbox = list(
             if (is.null(response$features$bbox)) list(NA_real_) else response$features$bbox
           )))
-        )
+        ),
+      "mapricot" = extract_mapricot_full(response, c("lat", "lon"))
     ))
 
     # Formatted address for mapquest
@@ -174,7 +176,8 @@ extract_reverse_results <- function(method, response, full_results = TRUE, flatt
     ),
     "bing" = response$resourceSets$resources[[1]]["name"],
     "arcgis" = response$address["LongLabel"],
-    "geoapify" = response$features$properties["formatted"]
+    "geoapify" = response$features$properties["formatted"],
+    "mapricot" = mapricot_result_fields(response, "label")
   )
 
   # Return NA if data is empty or not valid (cannot be turned into a dataframe)
@@ -205,7 +208,8 @@ extract_reverse_results <- function(method, response, full_results = TRUE, flatt
       "mapquest" = response$results$locations[[1]],
       "bing" = response$resourceSets$resources[[1]][names(response$resourceSets$resources[[1]]) != "name"],
       "arcgis" = response$address[names(response$address) != "LongLabel"],
-      "geoapify" = response$features$properties[names(response$features$properties) != "formatted"]
+      "geoapify" = response$features$properties[names(response$features$properties) != "formatted"],
+      "mapricot" = extract_mapricot_full(response, "label")
     ))
 
 
@@ -226,6 +230,22 @@ extract_reverse_results <- function(method, response, full_results = TRUE, flatt
   } else {
     return(combined_results)
   }
+}
+
+# Extract fields from a Mapricot result set, including empty responses.
+mapricot_result_fields <- function(response, fields) {
+  if (!is.data.frame(response$results) || !all(fields %in% names(response$results))) {
+    return(NULL)
+  }
+  response$results[fields]
+}
+
+# The attribution applies to the entire response. Keep it as a list column in
+# full results so it remains associated with each returned row.
+extract_mapricot_full <- function(response, exclude) {
+  results <- response$results[setdiff(names(response$results), exclude)]
+  results$attribution <- rep(list(response$attribution), nrow(response$results))
+  results
 }
 
 # Extracts errors from a raw response object and display them
@@ -283,6 +303,8 @@ extract_errors_from_results <- function(method, response, verbose) {
       if ("errorDetails" %in% names(raw_results)) message(paste0("Error: ", raw_results$errorDetails, collapse = "\n"))
     } else if (method == "arcgis") {
       if ("error" %in% names(raw_results)) message(paste0("Error: ", raw_results$error$message, collapse = "\n"))
+    } else if (method == "mapricot") {
+      if (!is.null(raw_results$error$message)) message("Error: ", raw_results$error$message)
     } else if (method == "geoapify") message("Error: ", paste(raw_results$error, raw_results$message, sep = ", "))
   }
 }

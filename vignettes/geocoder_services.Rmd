@@ -82,6 +82,8 @@ See the [geo()](https://jessecambon.github.io/tidygeocoder/reference/geo.html) o
 
 ## Usage Notes
 
+- The Mapricot service uses ISO 3166-1 alpha-2 country codes (e.g. `"US"`) in the `country` parameter. Its per-key request cap is configurable; use `min_time` to match your key's limit.
+
 - When used in batch mode, the **US Census** geocoder will return NA data when there are multiple results available for an address. The expectation is that you would see that a "Tie" is indicated and use single address geocoding to return the results for these addresses. See [#87](https://github.com/jessecambon/tidygeocoder/issues/87) for details.
 - When performing reverse geocoding, the **Mapbox** service requires a `types` parameter to be set if `limit > 1`. See [#104](https://github.com/jessecambon/tidygeocoder/issues/104).
 - The **Bing** batch geocoder does not use the `limit` parameter ([#106](https://github.com/jessecambon/tidygeocoder/issues/106)).
