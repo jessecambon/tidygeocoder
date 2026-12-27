@@ -142,6 +142,18 @@ api_parameter_reference <- tibble::tribble(
   "geoapify", "postalcode", "postcode", NA, FALSE,
   "geoapify", "country", "country", NA, FALSE,
   "geoapify", "limit", "limit", "1", FALSE,
+
+  ########################### Mapricot #################################
+  # Mapricot uses a bearer header, not an API key query parameter.
+
+  "mapricot", "address", "q", NA, FALSE,
+  "mapricot", "street", "address", NA, FALSE,
+  "mapricot", "city", "locality", NA, FALSE,
+  "mapricot", "county", "county", NA, FALSE,
+  "mapricot", "state", "region", NA, FALSE,
+  "mapricot", "postalcode", "postalCode", NA, FALSE,
+  "mapricot", "country", "country", NA, FALSE,
+  "mapricot", "limit", "limit", "1", FALSE,
 )
 
 usethis::use_data(api_parameter_reference, overwrite = TRUE)

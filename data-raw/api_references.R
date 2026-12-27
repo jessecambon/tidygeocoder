@@ -26,6 +26,7 @@ min_time_reference <- tibble::tribble(
   "tomtom", 1 / 5, "5 queries per second (free tier)",
   "here", 1 / 5, "5 queries per second (free tier)",
   "geoapify", 1 / 5, "5 queries per second (free tier)",
+  "mapricot", 0, "Configurable per API key",
 )
 
 
@@ -43,6 +44,7 @@ api_key_reference <- tibble::tribble(
   "mapquest",  "MAPQUEST_API_KEY",
   "bing",      "BINGMAPS_API_KEY",
   "geoapify",  "GEOAPIFY_KEY",
+  "mapricot",  "MAPRICOT_API_KEY",
 )
 
 
@@ -61,6 +63,7 @@ api_info_reference <- tibble::tribble(
   "mapquest", "MapQuest", "https://developer.mapquest.com/documentation/api/geocoding", "https://developer.mapquest.com/documentation/api/geocoding", "https://developer.mapquest.com/plans/",
   "bing", "Bing", "https://learn.microsoft.com/en-us/bingmaps/rest-services/locations/", "https://learn.microsoft.com/en-us/bingmaps/rest-services/locations/", "https://learn.microsoft.com/en-us/bingmaps/spatial-data-services/geocode-and-data-source-limits",
   "geoapify", "Geoapify", "https://www.geoapify.com/geocoding-api", "https://apidocs.geoapify.com/docs/geocoding/api/", "https://www.geoapify.com/term-and-conditions",
+  "mapricot", "Mapricot", "https://mapricot.com/", "https://mapricot.com/docs/geocoding/", "https://mapricot.com/docs/api-keys/#caps-and-expiry",
 )
 
 usethis::use_data(batch_limit_reference, overwrite = TRUE)

@@ -46,6 +46,7 @@ reverse_geo(
 \item \code{"mapquest"}: \href{https://developer.mapquest.com/documentation/api/geocoding}{MapQuest}.  Batch geocoding is supported. Store an API key in the environmental variable \code{"MAPQUEST_API_KEY"}.
 \item \code{"bing"}: \href{https://learn.microsoft.com/en-us/bingmaps/rest-services/locations/}{Bing}.  Batch geocoding is supported, but must be explicitly called with \code{mode = "batch"}. Store an API key in the environmental variable \code{"BINGMAPS_API_KEY"}.
 \item \code{"geoapify"}: \href{https://www.geoapify.com/geocoding-api}{Geoapify}.   Store an API key in the environmental variable \code{"GEOAPIFY_KEY"}.
+\item \code{"mapricot"}: \href{https://mapricot.com/}{Mapricot}.   Store an API key in the environmental variable \code{"MAPRICOT_API_KEY"}.
 }}
 
 \item{address}{name of the address column (in the output data)}

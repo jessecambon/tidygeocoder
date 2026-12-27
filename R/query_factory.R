@@ -31,6 +31,18 @@ get_min_query_time <- function(method) {
   return(min_time)
 }
 
+# Build the request configuration for Mapricot without including credentials
+# in URL parameters or verbose output.
+get_mapricot_request_config <- function(api_url) {
+  url <- httr::parse_url(api_url)
+  if (!identical(url$scheme, "https") ||
+      !identical(url$hostname, "api.mapricot.com") ||
+      (!is.null(url$port) && url$port != 443)) {
+    stop("Mapricot authentication requires https://api.mapricot.com", call. = FALSE)
+  }
+  httr::add_headers(Authorization = paste("Bearer", get_key("mapricot")))
+}
+
 # Return the batch geocoding limit for the service
 # this is called from geo() and reverse_geo() when batch_limit = NULL
 get_batch_limit <- function(method) {
@@ -159,7 +171,8 @@ get_api_query <- function(method, generic_parameters = list(), custom_parameters
 #' @param input_list a list of input data (for `mode = 'list'`)
 #' @param content_encoding Encoding to be used for parsing content
 #' @param timeout timeout in minutes
-#' @param method if 'mapquest' or 'arcgis' then the query status code is changed appropriately
+#' @param method if 'mapquest' or 'arcgis' then the query status code is changed appropriately.
+#'   For 'mapricot', the API key is sent in an Authorization header.
 #' @return a named list containing the response content (`content`) and the HTTP request status (`status`)
 #' @examples
 #' \donttest{
@@ -185,7 +198,12 @@ get_api_query <- function(method, generic_parameters = list(), custom_parameters
 query_api <- function(api_url, query_parameters, mode = "single",
                       batch_file = NULL, input_list = NULL, content_encoding = "UTF-8", timeout = 20, method = "") {
   response <- switch(mode,
-    "single" = httr::GET(api_url, query = query_parameters),
+    "single" = if (method == "mapricot") {
+      httr::GET(api_url, get_mapricot_request_config(api_url),
+        httr::config(followlocation = FALSE), query = query_parameters)
+    } else {
+      httr::GET(api_url, query = query_parameters)
+    },
     "list" = httr::POST(api_url,
       query = query_parameters,
       body = as.list(input_list), encode = "json", httr::timeout(60 * timeout)
@@ -269,10 +287,13 @@ get_generic_parameters <- function(method, address_only = FALSE) {
   }
 }
 
-# get list of services that require an api key according to api_parameter_reference
+# get list of services that require an API key, in query parameters or headers
 get_services_requiring_key <- function() {
   return(
-    unique(tidygeocoder::api_parameter_reference[which(tidygeocoder::api_parameter_reference[["generic_name"]] == "api_key"), ][["method"]])
+    union(
+      tidygeocoder::api_parameter_reference[which(tidygeocoder::api_parameter_reference[["generic_name"]] == "api_key"), ][["method"]],
+      pkg.globals$header_auth_methods
+    )
   )
 }
 
@@ -280,7 +301,7 @@ get_services_requiring_key <- function() {
 # to add common generic parameters to queries
 add_common_generic_parameters <- function(generic_query, method, no_query, limit) {
   # If API key is required then use the get_key() function to retrieve it
-  if (method %in% get_services_requiring_key()) {
+  if (method %in% setdiff(get_services_requiring_key(), pkg.globals$header_auth_methods)) {
     # don't attempt to load API key if no_query = TRUE. This allows you to
     # run no_query = TRUE without having the API key loaded.
     if (no_query == TRUE) {
